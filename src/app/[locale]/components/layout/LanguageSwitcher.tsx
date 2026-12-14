@@ -1,36 +1,29 @@
-'use client';
-
 import { usePathname, useRouter } from 'next/navigation';
-import NavDropdown from 'react-bootstrap/NavDropdown';
-import { useTranslations } from 'next-intl';
-import style from '../../../assets/styles/layout.module.css';
+import { useLocale, useTranslations } from 'next-intl';
+import styles from '@/app/assets/styles/layout.module.css';
 
-export default function LanguageSwitcher({ onLanguageSelect }: { onLanguageSelect?: (locale: string) => void }) {
-    const t = useTranslations('Navbar');
-    const router = useRouter();
-    const pathname = usePathname();
+export default function LanguageSwitcher({ onLanguageSelect }: { onLanguageSelect: () => void }) {
+  const t = useTranslations('Navbar');
+  const locale = useLocale();
+  const router = useRouter();
+  const pathname = usePathname();
 
-    const handleLanguageChange = (newLocale: string) => {
-        const pathParts = pathname.split('/');
-        pathParts[1] = newLocale;
-        const newPath = pathParts.join('/');
-
-        router.push(newPath);
-        router.refresh();
-
-        if (onLanguageSelect) {
-            onLanguageSelect(newLocale);
-        }
-    };
-
-    return (
-        <NavDropdown title={t('txt1')} id="language-nav-dropdown" menuVariant="dark" className={style['scale-on-hover']}>
-            <NavDropdown.Item onClick={() => handleLanguageChange('en')}>
-                English
-            </NavDropdown.Item>
-            <NavDropdown.Item onClick={() => handleLanguageChange('es')}>
-                Español
-            </NavDropdown.Item>
-        </NavDropdown>
-    );
+  return (
+    <label className={styles.language}>
+      <span className="visually-hidden">{t('txt1')}</span>
+      <select
+        value={locale}
+        title={t('txt4')}
+        onChange={(event) => {
+          const parts = pathname.split('/');
+          parts[1] = event.currentTarget.value;
+          onLanguageSelect();
+          router.push(parts.join('/') + window.location.search + window.location.hash);
+        }}
+      >
+        <option value="en" lang="en">{t('txt5')}</option>
+        <option value="es" lang="es">{t('txt6')}</option>
+      </select>
+    </label>
+  );
 }

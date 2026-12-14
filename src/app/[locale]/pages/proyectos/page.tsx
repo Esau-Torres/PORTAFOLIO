@@ -1,204 +1,161 @@
 'use client';
-import { useState } from 'react';
-import s1 from "../../../assets/styles/Proyectos.module.css"
-import s2 from "../../../assets/styles/page.module.css";
-import { Container, Modal } from 'react-bootstrap';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faEye, faCode, faLayerGroup, faShieldHalved, faServer } from '@fortawesome/free-solid-svg-icons';
-import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
+import Modal from 'react-bootstrap/Modal';
 import GoogleVideo from '../../components/proyectos/googleDrive';
-import { useTranslations } from 'use-intl';
+import styles from '@/app/assets/styles/Proyectos.module.css';
+import layout from '@/app/assets/styles/layout.module.css';
 
-import StaggerContainer, { cardVariants } from '../../components/animation/StaggerContainer';
-import AscendWords from '../../components/animation/AscendWords';
-import ShiftWords from '../../components/animation/ShiftWords';
-import { motion, cubicBezier } from "framer-motion";
+type Project = { title: string; content: string; src: string; technologies: string[] };
 
-interface Project {
-    id: number;
-    title: string;
-    content: string;
-    src: string;
+const emphasis = {
+  tech: (children: ReactNode) => <strong>{children}</strong>,
+  api: (children: ReactNode) => <strong>{children}</strong>,
+};
+
+function ApproachItem({ title, text, icon }: { title: string; text: ReactNode; icon: string }) {
+  const [expanded, setExpanded] = useState(true);
+  const id = `approach-${icon}`;
+  return (
+    <div className={styles.topic}>
+      <h3>
+        <button type="button" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(!expanded)}>
+          <i className={`bi bi-${icon}`} aria-hidden="true" />
+          {title}
+          <i className="bi bi-chevron-down" aria-hidden="true" />
+        </button>
+      </h3>
+      <p id={id} hidden={!expanded}>{text}</p>
+    </div>
+  );
 }
- const cardAnim = {
-        hidden: { opacity: 0, y: 30 },
-        visible: {
-            opacity: 1,
-            y: 0,
-            transition: { duration: 0.5, ease: cubicBezier(0.25, 0.46, 0.45, 0.94) }
-        }
-    };
-
-    interface TechCardProps {
-        icon: IconDefinition;
-        title: string;
-        children: React.ReactNode;
-    }
-
-    const TechCardItem = ({ icon, title, children }: TechCardProps) => (
-        <motion.div className="col-12 col-lg-6 mb-4" variants={cardAnim}>
-            <div className={s1.techCard}>
-                <div className={s1.techIcon}>
-                    <FontAwesomeIcon icon={icon} />
-                    <h3 className={s1.title}>{title}</h3>
-                </div>
-                <p className={s2.content}>
-                    {children}
-                </p>
-            </div>
-        </motion.div>
-    ); 
 
 export default function Proyectos() {
-    const t = useTranslations('proyectos');
+  const t = useTranslations('proyectos');
+  const [selected, setSelected] = useState<Project | null>(null);
+  const [showDetails, setShowDetails] = useState(false);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const details = useRef<HTMLElement>(null);
+  const projects: Project[] = [
+    {
+      title: t('ttl1'), content: t('txt1'), src: 'https://youtu.be/jvYOgdgVkGs',
+      technologies: [t('txt37'), t('txt38'), t('txt39'), t('txt40'), t('txt41'), t('txt42'), t('txt43')],
+    },
+    {
+      title: t('ttl2'), content: t('txt2'), src: 'https://youtu.be/A3ziU7yvIDM',
+      technologies: [t('txt44'), t('txt45'), t('txt46'), t('txt47'), t('txt48'), t('txt49')],
+    },
+    {
+      title: t('ttl3'), content: t('txt3'), src: 'https://youtu.be/ydHVm7IAzBU',
+      technologies: [t('txt50')],
+    },
+  ];
+  const approach = [
+    { title: t('ttl6'), text: t.rich('txt33', emphasis), icon: 'code-slash' },
+    { title: t('ttl7'), text: t.rich('txt35', emphasis), icon: 'layers' },
+    { title: t('ttl8'), text: t.rich('txt36', emphasis), icon: 'shield-check' },
+    { title: t('ttl9'), text: t.rich('txt34', emphasis), icon: 'server' },
+  ];
 
-    const [showModal, setShowModal] = useState(false);
-    const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  function closeDetails() {
+    setShowDetails(false);
+  }
 
+  function cycleFocus(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== 'Tab' || event.defaultPrevented) return;
+    const first = closeButton.current;
+    const last = details.current;
+    if (!first || !last) return;
+    if (event.target === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  }
 
-    const videos: Project[] = [
-        {
-            id: 1,
-            title: t('ttl1'),
-            content: t('txt1'),
-            src: "https://youtu.be/jvYOgdgVkGs",
-        },
-        {
-            id: 2,
-            title: t('ttl2'),
-            content: t('txt2'),
-            src: "https://youtu.be/A3ziU7yvIDM",
-        },
-        {
-            id: 3,
-            title: t('ttl3'),
-            content: t('txt3'),
-            src: "https://youtu.be/ydHVm7IAzBU",
-        }
-    ];
+  return (
+    <main id="main-content" tabIndex={-1}>
+      <div className={`container ${styles.portfolio}`}>
+        <h1>{t('ttl4')}</h1>
+        <p className={styles.intro}>{t('txt4')}</p>
+        <div className="row g-4">
+          {projects.map((project, index) => (
+            <div className="col-lg-4" key={project.src}>
+              <article className={styles.project}>
+                <GoogleVideo src={project.src} title={project.title} showThumbnail eagerThumbnail={index === 0} />
+                <div className={styles.summary}>
+                  <h2>{project.title}</h2>
+                  <p>{project.content}</p>
+                  <button
+                    type="button"
+                    className={layout.secondary}
+                    aria-haspopup="dialog"
+                    aria-label={t('txt31', { title: project.title })}
+                    onClick={(event) => {
+                      event.currentTarget.focus();
+                      setSelected(project);
+                      setShowDetails(true);
+                    }}
+                  >
+                    {t('txt5')}<i className="bi bi-arrow-up-right" aria-hidden="true" />
+                  </button>
+                </div>
+              </article>
+            </div>
+          ))}
+        </div>
+        <Modal
+          show={showDetails}
+          centered
+          scrollable
+          fullscreen="sm-down"
+          className={styles.projectModal}
+          dialogClassName={styles.projectDialog}
+          contentClassName={styles.projectContent}
+          backdropClassName={styles.projectBackdrop}
+          aria-labelledby="project-title"
+          onShow={() => closeButton.current?.focus()}
+          onKeyDown={cycleFocus}
+          onHide={closeDetails}
+          onExited={() => setSelected(null)}
+        >
+          {selected && (
+            <>
+              <Modal.Header className={styles.projectHeader}>
+                <Modal.Title as="h2" id="project-title">{selected.title}</Modal.Title>
+                <button ref={closeButton} type="button" className={layout.iconButton} aria-label={t('txt32')} onClick={closeDetails}>
+                  <i className="bi bi-x-lg" aria-hidden="true" />
+                </button>
+              </Modal.Header>
+              <Modal.Body className={styles.projectBody}>
+                <GoogleVideo src={selected.src} title={selected.title} active={showDetails} />
+                <section ref={details} className={styles.details} tabIndex={0} aria-labelledby="project-description">
+                  <h3 id="project-description">{t('ttl10')}</h3>
+                  <p>{selected.content}</p>
+                  <h3>{t('ttl11')}</h3>
+                  <ul className={styles.badges}>
+                    {selected.technologies.map((technology) => <li key={technology}>{technology}</li>)}
+                  </ul>
+                </section>
+              </Modal.Body>
+            </>
+          )}
+        </Modal>
 
-    // Recibe el objeto completo del proyecto
-    const handleOpenModal = (project: any) => {
-        setSelectedProject(project);
-        setShowModal(true);
-    };
-
-    const handleCloseModal = () => {
-        setShowModal(false);
-        setSelectedProject(null);
-    };
-
-    return (
-        <>
-            <section className={s1.proyectosSection}>
-                <Container>
-                    <div className="d-flex justify-content-center align-items-center flex-column text-center  mt-4">
-                        <AscendWords text={t('ttl4')} className={s2.title} />
-                        <ShiftWords text={t('txt4')} className={`${s2.desciption} mb-4`} delay={0.5} />
-                    </div>
-
-                    <StaggerContainer className="row g-4">
-                        {videos.map((vid) => (
-
-                            <motion.div key={vid.id} className="col-12 col-md-4" variants={cardVariants}>
-                                <div className={s1.projectCard} onClick={() => handleOpenModal(vid)}>
-
-                                    <div className={s1.videoThumbnailWrapper}>
-                                        {/* Pasamos solo el src limpio */}
-                                        <GoogleVideo
-                                            src={vid.src}
-                                            title={vid.title}
-                                            showThumbnail={true} />
-
-                                        <div className={s1.overlay}>
-                                            <span className={s2.title}>{t('txt5')} <FontAwesomeIcon icon={faEye} /></span>
-                                        </div>
-                                    </div>
-
-                                    {/* Información breve en la tarjeta */}
-                                    <div className="p-3">
-                                        <h3 className={`${s2.desciption} text-center mb-2 fw-bold text-white`}>{vid.title}</h3>
-                                        <p className={`${s2.content} ${s1.truncateText}`}>
-                                            {vid.content.substring(0, 100)}...
-                                        </p>
-                                    </div>
-                                </div>
-                            </motion.div>
-                        ))}
-                    </StaggerContainer>
-
-                    {/* --- MODAL --- */}
-                    <Modal
-                        show={showModal}
-                        onHide={handleCloseModal}
-                        centered
-                        size="xl"
-                        className={s1.modalCustom}>
-                        <Modal.Body className="p-0 bg-dark text-white">
-                            {selectedProject && (
-                                <div className="container-fluid">
-                                    <div className="row">
-
-                                        <div className="col-12 col-lg-8 p-0">
-                                            <div className={s1.modalVideoContainer}>
-                                                <GoogleVideo src={selectedProject.src} title={selectedProject.title} />
-                                            </div>
-                                        </div>
-
-                                        <div className="col-12 col-lg-4 p-4 d-flex flex-column justify-content-center">
-                                            <Modal.Header closeButton className="border-0" style={{ position: 'absolute', top: '0', right: '0' }} data-bs-theme="dark"></Modal.Header>
-                                            <h2 className={`${s2.title} fw-bold mb-4`} style={{ color: '#ececec' }}>
-                                                {selectedProject.title}
-                                            </h2>
-                                            <div className={s1.scrollableContent}>
-                                                <p className={s2.content} style={{ textAlign: 'justify' }}>
-                                                    {selectedProject.content}
-                                                </p>
-                                            </div>
-
-                                            <div className="mt-4 pt-3 border-top border-secondary">
-                                                <span className="badge bg-secondary me-2">Full Stack</span>
-                                                <span className="badge bg-secondary me-2">Software</span>
-                                            </div>
-                                        </div>
-
-                                    </div>
-                                </div>
-                            )}
-                        </Modal.Body>
-                    </Modal>
-
-                </Container>
-            </section>
-
-            <section className="mb-4">
-                <Container>
-                    <StaggerContainer className="row mt-5 pt-5 border-top border-secondary border-opacity-25">
-
-                        <div className="col-12 text-center d-flex flex-column align-items-center mb-5">
-                            <h2 className={s2.title} style={{ fontSize: '2rem' }}>{t('ttl5')}</h2>
-                            <p className={s2.desciption}>{t('txt6')}</p>
-                        </div>
-
-                        <TechCardItem icon={faCode} title={t('ttl6')}>
-                            {t('txt7')} <span className={s1.highlight}>C++, C# y Java</span> {t('txt8')} <span className={s1.highlight}>Python</span> {t('txt9')} <span className={s1.highlight}>JavaScript y TypeScript</span>, {t('txt10')}
-                        </TechCardItem>
-
-                        <TechCardItem icon={faLayerGroup} title={t('ttl7')}>
-                            {t('txt11')} <span className={s1.highlight}>{t('txt12')}</span> {t('txt13')} <span className={s1.highlight}>{t('txt14')}</span> {t('txt15')}
-                        </TechCardItem>
-
-                        <TechCardItem icon={faShieldHalved} title={t('ttl8')}>
-                            {t('txt16')} <span className={s1.highlight}>{t('txt17')}</span> {t('txt18')}
-                        </TechCardItem>
-
-                        <TechCardItem icon={faServer} title={t('ttl9')}>
-                            {t('txt19')} <span className={s1.highlight}>Backend</span> {t('txt20')} <span className={s1.highlight}>Frontend</span> {t('txt21')} <strong> {t('txt22')} </strong>, {t('txt23')}
-                        </TechCardItem>
-
-                    </StaggerContainer>
-                </Container>
-            </section>
-        </>
-    );
+        <section className={styles.approach}>
+          <div className="row g-4">
+            <div className="col-lg-5">
+              <div className={styles.approachIntro}>
+                <h2>{t('ttl5')}</h2>
+                <p className={styles.intro}>{t('txt6')}</p>
+              </div>
+            </div>
+            <div className="col-lg-7">
+              {approach.map((item) => <ApproachItem key={item.icon} {...item} />)}
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
 }

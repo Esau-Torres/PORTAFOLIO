@@ -1,233 +1,113 @@
-'use client';
-import styles from "../assets/styles/page.module.css";
-import style from '../assets/styles/layout.module.css';
-import Container from 'react-bootstrap/Container';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPalette, faLaptopCode, faServer, faRocket, faCode, faDatabase, faCodeCompare, faDesktop } from '@fortawesome/free-solid-svg-icons';
-import Image from 'next/image';
-import Certificados from './components/home/Certificados';
 import Link from 'next/link';
-import { useTranslations, useLocale } from 'use-intl';
-import { motion } from "framer-motion"; // Importa motion desde framer-motion (annimaciones)
-
-import StaggerContainer, { cardVariants } from './components/animation/StaggerContainer';
+import { getLocale, getTranslations } from 'next-intl/server';
 import AnimatedButton from './components/animation/AnimatedButton';
+import Certificados from './components/home/Certificados';
+import styles from '@/app/assets/styles/page.module.css';
+import layout from '@/app/assets/styles/layout.module.css';
 
-import AscendWords from './components/animation/AscendWords';
-import ShiftWords from './components/animation/ShiftWords';
-import Reveal from './components/animation/Reveal';
-
-export default function Home() {
-  const t = useTranslations('home');
-  const locale = useLocale();
+function StackIllustration() {
   return (
-    <main className="min-vh-100 py-5">
+    <svg className={styles.stack} viewBox="0 0 420 410" aria-hidden="true" focusable="false">
+      <g stroke="currentColor" fill="none">
+        <path strokeDasharray="4 7" d="M210 10v390M10 100l400 210M410 100 10 310M50 65v290M370 65v290" />
+        <path d="M20 50h24m-12-12v24m344 298h24m-12-12v24" />
+        {[2, 1, 0].map((layer) => (
+          <g key={layer} transform={`translate(0 ${layer * 65})`}>
+            <path d="M50 137v12l160 84 160-84v-12" fill="var(--base)" />
+            <path d="M50 137l160-84 160 84-160 84Z" fill="var(--panel)" stroke={layer ? 'currentColor' : '#bda4ff'} />
+            <path d="M75 141l135 71 135-71" stroke={layer === 1 ? '#82ff06' : '#8a00ff'} strokeWidth="3" />
+          </g>
+        ))}
+        <path d="M174 114l-43 23 43 23m72-46 43 23-43 23m-18-61-36 76" stroke="white" strokeWidth="9" strokeLinejoin="round" />
+        <circle cx="50" cy="267" r="5" fill="#82ff06" />
+        <circle cx="370" cy="137" r="5" fill="#bda4ff" />
+      </g>
+    </svg>
+  );
+}
 
-      <section className={styles.bloque1}>
-        <Container>
-          <div className="row align-items-center">
-            <div className="col-12 col-md-6 order-2 order-md-1 d-flex flex-column justify-content-center">
+export default async function Home() {
+  const t = await getTranslations('home');
+  const locale = await getLocale();
+  const projects = `/${locale}/pages/proyectos`;
+  const skills = [
+    { title: t('ttl3'), text: t('txt6'), icon: 'palette' },
+    { title: t('ttl8'), text: t('txt8'), icon: 'window' },
+    { title: t('ttl4'), text: t('txt9'), icon: 'database' },
+    { title: t('ttl9'), text: t('txt10'), icon: 'hdd-stack' },
+    { title: t('ttl10'), text: t('txt11'), icon: 'speedometer2' },
+    { title: t('ttl5'), text: t('txt12'), icon: 'code-slash' },
+    { title: t('ttl11'), text: t('txt19'), icon: 'layers' },
+    { title: t('ttl6'), text: t('txt20'), icon: 'brush' },
+  ];
+  const softSkills = [
+    { text: t('txt13'), icon: 'chat-square-text' },
+    { text: t('txt14'), icon: 'compass' },
+    { text: t('txt15'), icon: 'activity' },
+    { text: t('txt16'), icon: 'puzzle' },
+    { text: t('txt17'), icon: 'arrow-repeat' },
+    { text: t('txt18'), icon: 'people' },
+  ];
 
-              <AscendWords text={t('ttl1')} className={styles.title} />
-
-              <Reveal delay={0.9}>
-                <p className={`${styles.content} mt-5`}>
-                  <strong className="text-white"> {t('txt2')} </strong> {t('txt3')}
-                </p>
-              </Reveal>
-
-              <div className={`${styles['btn-space']} d-flex gap-4 mt-5 justify-content-center justify-content-md-start`}>
-                <Link href={`/${locale}/pages/proyectos`} className="text-decoration-none">
-                  <AnimatedButton className={`${style['btn-neon-pg']} btn btn-black rounded-4 fw-bold`} delay={1} onClick={() => { }}>
-                    {t('txt4')}
-                  </AnimatedButton>
-                </Link>
-
-                <Link href={`/${locale}/pages/about`} className="text-decoration-none">
-                  <AnimatedButton className={`${style['btn-neon-pg']} btn btn-light rounded-4 text-black`} delay={1.1} onClick={() => { }}>
-                    {t('txt5')}
-                  </AnimatedButton>
-                </Link>
-              </div>
-            </div>
-            <motion.div
-              className="col-12 col-md-6 order-1 order-md-2 d-flex flex-column justify-content-center align-items-center mb-4 mb-md-0"
-              initial={{ opacity: 0, x: 100 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: false }}
-              transition={{ duration: 0.8, type: "spring" }}>
-              <div className={styles['image-mask-container']}>
-                <Image
-                  src="/images/foto01.png"
-                  alt="Descripción de la imagen"
-                  width={500}
-                  height={300}
-                  className={`${styles['image-one']} img-fluid w-100`} />
-              </div>
-            </motion.div>
-          </div>
-          <div className={styles.circulo1}></div>
-        </Container>
-      </section>
-
-      <section className={styles.bloque2}>
-        <Container>
-          <AscendWords text={t('ttl2')} className={`${styles.title} text-center justify-content-center mb-5 mt-4 fw-bold`} />
-
-
-          <StaggerContainer className="row g-3 g-md-4">
-
-            {/* CARD 1 */}
-            <motion.div className="col-6 col-md-6 col-lg-3" variants={cardVariants}>
-              <div className={styles.cardCustom}>
-                <div className={styles.iconBox}><FontAwesomeIcon icon={faPalette} /></div>
-                <h3 className={styles.cardTitle}> {t('ttl3')} </h3>
-                <p className={styles.cardText}>{t('txt6')}</p>
-                <Link href={`/${locale}/pages/proyectos`} className={styles.cardLink}> {t('txt7')} &rarr;</Link>
-              </div>
-            </motion.div>
-
-            {/* CARD 2 */}
-            <motion.div className="col-6 col-md-6 col-lg-3" variants={cardVariants}>
-              <div className={styles.cardCustom}>
-                <div className={styles.iconBox}><FontAwesomeIcon icon={faLaptopCode} /></div>
-                <h3 className={styles.cardTitle}>Frontend</h3>
-                <p className={styles.cardText}>{t('txt8')}</p>
-                <Link href={`/${locale}/pages/proyectos`} className={styles.cardLink}>{t('txt7')} &rarr;</Link>
-              </div>
-            </motion.div>
-
-            {/* CARD 3 */}
-            <motion.div className="col-6 col-md-6 col-lg-3" variants={cardVariants}>
-              <div className={styles.cardCustom}>
-                <div className={styles.iconBox}><FontAwesomeIcon icon={faDatabase} /></div>
-                <h3 className={styles.cardTitle}>{t('ttl4')}</h3>
-                <p className={styles.cardText}>{t('txt9')}</p>
-                <Link href={`/${locale}/pages/proyectos`} className={styles.cardLink}>{t('txt7')} &rarr;</Link>
-              </div>
-            </motion.div>
-
-            {/* CARD 4 */}
-            <motion.div className="col-6 col-md-6 col-lg-3" variants={cardVariants}>
-              <div className={styles.cardCustom}>
-                <div className={styles.iconBox}><FontAwesomeIcon icon={faServer} /></div>
-                <h3 className={styles.cardTitle}>Backend</h3>
-                <p className={styles.cardText}> {t('txt10')} </p>
-                <Link href={`/${locale}/pages/proyectos`} className={styles.cardLink}>{t('txt7')} &rarr;</Link>
-              </div>
-            </motion.div>
-
-            {/* Repite la estructura col-6 para el resto de cards... */}
-            <motion.div className="col-6 col-md-6 col-lg-3" variants={cardVariants}>
-              <div className={styles.cardCustom}>
-                <div className={styles.iconBox}><FontAwesomeIcon icon={faRocket} /></div>
-                <h3 className={styles.cardTitle}>SEO</h3>
-                <p className={styles.cardText}>{t('txt11')}</p>
-                <Link href={`/${locale}/pages/proyectos`} className={styles.cardLink}>{t('txt7')} &rarr;</Link>
-              </div>
-            </motion.div>
-
-            <motion.div className="col-6 col-md-6 col-lg-3" variants={cardVariants}>
-              <div className={styles.cardCustom}>
-                <div className={styles.iconBox}><FontAwesomeIcon icon={faCode} /></div>
-                <h3 className={styles.cardTitle}> {t('ttl5')} </h3>
-                <p className={styles.cardText}> {t('txt12')} </p>
-                <Link href={`/${locale}/pages/proyectos`} className={styles.cardLink}>{t('txt7')} &rarr;</Link>
-              </div>
-            </motion.div>
-
-            <motion.div className="col-6 col-md-6 col-lg-3" variants={cardVariants}>
-              <div className={styles.cardCustom}>
-                <div className={styles.iconBox}><FontAwesomeIcon icon={faCodeCompare} /></div>
-                <h3 className={styles.cardTitle}>Frameworks</h3>
-                <p className={styles.cardText}>.NET, Spring Boot, NestJS.</p>
-                <Link href={`/${locale}/pages/proyectos`} className={styles.cardLink}>{t('txt7')} &rarr;</Link>
-              </div>
-            </motion.div>
-
-            <motion.div className="col-6 col-md-6 col-lg-3" variants={cardVariants}>
-              <div className={styles.cardCustom}>
-                <div className={styles.iconBox}><FontAwesomeIcon icon={faDesktop} /></div>
-                <h3 className={styles.cardTitle}>{t('ttl6')}</h3>
-                <p className={styles.cardText}>Bootstrap, Tailwind, Bulma.</p>
-                <Link href={`/${locale}/pages/proyectos`} className={styles.cardLink}>{t('txt7')} &rarr;</Link>
-              </div>
-            </motion.div>
-
-          </StaggerContainer>
-        </Container>
-      </section>
-
-      <section className={styles.bloque3}>
-        <Container>
-
-          <AscendWords text={t('ttl7')} className={`${styles.title} justify-content-center mb-5  fw-bold`} />
-
-          <div className="row align-items-center">
-            <div className="col-12 col-md-4 order-1 order-md-1 d-flex flex-column justify-content-center gap-3">
-
-              <div className={`${styles.block1} row py-3 border-top border-bottom border-secondary-subtle`}>
-                <div className="col-12 d-flex justify-content-center align-items-center">
-
-                  <ShiftWords text={t('txt13')} className={styles.desciption} delay={0.2} />
-                </div>
-              </div>
-              <div className={`${styles.block1} row py-3 border-bottom border-secondary-subtle`}>
-                <div className="col-12 d-flex justify-content-center align-items-center">
-
-                  <ShiftWords text={t('txt14')} className={styles.desciption} delay={0.4} />
-
-                </div>
-              </div>
-              <div className={`${styles.block1} row py-3 border-bottom border-secondary-subtle`}>
-                <div className="col-12 d-flex justify-content-center align-items-center">
-
-                  <ShiftWords text={t('txt15')} className={styles.desciption} delay={0.6} />
-
-                </div>
-              </div>
-            </div>
-
-            <motion.div
-              className="col-12 col-md-4 order-2 order-md-2 d-flex justify-content-center align-items-center"
-              initial={{ opacity: 0, scale: 0.5 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: false }}
-              transition={{ duration: 1.2, type: "spring", ease: "easeInOut" }}>
-
-              <Image
-                src="/images/bloque3.png"
-                alt="Foto de perfil"
-                width={900}
-                height={900}
-                className={styles.imageContent}
-                priority />
-            </motion.div>
-
-            {/* COLUMNA DERECHA */}
-            <div className="col-12 col-md-4 order-3 order-md-3 d-flex flex-column justify-content-center gap-3">
-              <div className={`${styles.block1} row py-3 border-top border-bottom border-secondary-subtle`}>
-                <div className="col-12 d-flex justify-content-center align-items-center">
-                  <ShiftWords text={t('txt16')} className={styles.desciption} delay={0.2} />
-                </div>
-              </div>
-              <div className={`${styles.block1} row py-3 border-bottom border-secondary-subtle`}>
-                <div className="col-12 d-flex justify-content-center align-items-center">
-                  <ShiftWords text={t('txt17')} className={styles.desciption} delay={0.4} />
-                </div>
-              </div>
-              <div className={`${styles.block1} row py-3 border-bottom border-secondary-subtle`}>
-                <div className="col-12 d-flex justify-content-center align-items-center">
-                  <ShiftWords text={t('txt18')} className={styles.desciption} delay={0.6} />
-                </div>
-              </div>
+  return (
+    <main id="main-content" tabIndex={-1}>
+      <div className="container">
+        <div className={`row align-items-center ${styles.hero}`}>
+          <div className="col-lg-8">
+            <h1>{t('ttl1')}</h1>
+            <p>{t.rich('txt3', { intro: (text) => <strong>{text}</strong> })}</p>
+            <div className={styles.actions}>
+              <AnimatedButton href={projects} className={layout.action}>
+                {t('txt4')}<i className="bi bi-arrow-up-right" aria-hidden="true" />
+              </AnimatedButton>
+              <AnimatedButton href={`/${locale}/pages/about`} className={layout.secondary}>
+                {t('txt5')}
+              </AnimatedButton>
             </div>
           </div>
-        </Container>
-      </section>
+          <div className="col-lg-4 d-none d-lg-block"><StackIllustration /></div>
+        </div>
 
-      {/* bloque 4*/}
-      <Certificados />
+        <section className={styles.section}>
+          <h2>{t('ttl2')}</h2>
+          <div className="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3">
+            {skills.map(({ title, text, icon }, index) => (
+              <div className="col" key={icon}>
+                <div className={styles.skill}>
+                  <div className={styles.trace} aria-hidden="true">
+                    <i className={`bi bi-${icon}`} />
+                    <svg viewBox="0 0 100 32" fill="none" stroke="currentColor">
+                      <path d="M0 16h33L45 4h55M0 24h48l8-8h32" />
+                      <circle cx="89" cy="16" r="3" />
+                    </svg>
+                    {String(index + 1).padStart(2, '0')}
+                  </div>
+                  <h3 id={`skill-${icon}`}>{title}</h3>
+                  <p>{text}</p>
+                  <Link href={projects} id={`more-${icon}`} aria-labelledby={`more-${icon} skill-${icon}`}>
+                    {t('txt7')} <i className="bi bi-arrow-right" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className={styles.section}>
+          <h2>{t('ttl7')}</h2>
+          <ul className={`row row-cols-1 row-cols-md-2 row-cols-xl-3 gy-3 ${styles.softSkills}`}>
+            {softSkills.map(({ text, icon }) => (
+              <li className="col" key={icon}>
+                <div>
+                  <i className={`bi bi-${icon}`} aria-hidden="true" />
+                  <span>{text}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <Certificados />
+      </div>
     </main>
   );
 }

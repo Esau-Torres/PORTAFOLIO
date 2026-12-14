@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portafolio de Esaú Torres
 
-## Getting Started
+Portafolio bilingüe con Next.js App Router, TypeScript, Bootstrap, CSS Modules, Framer Motion y next-intl. La portada combina tipografía, gráficos propios y fuentes locales, sin fotografías personales.
 
-First, run the development server:
+## Desarrollo
+
+Next.js 16.5.1 requiere Node.js 20.9 o superior. Entorno comprobado: Node.js 26.7.0 y npm 11.19.0. Desde la raíz:
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre [Inicio en español](http://localhost:3000/es) o [Home in English](http://localhost:3000/en). El selector conserva la sección. Las direcciones inexistentes bajo cada idioma muestran una página 404 con enlace al inicio.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Vista | ES | EN |
+| --- | --- | --- |
+| Inicio y certificados | `/es` | `/en` |
+| Sobre mí | `/es/pages/about` | `/en/pages/about` |
+| Proyectos | `/es/pages/proyectos` | `/en/pages/proyectos` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Las tarjetas abren diálogos con Enter, Espacio o toque. Para cerrar, usa Escape o el botón de cierre. Los certificados están en `public/images/`. Las miniaturas y la reproducción de proyectos requieren conexión a YouTube. El reproductor solo se carga al abrir el detalle.
 
-## Learn More
+El botón de la cabecera descarga el documento de `public/docs/` que corresponde al idioma activo: `CV-Esau-Torres-ES.pdf` en español y `Resume-Esau-Torres-EN.pdf` en inglés. Al cambiar de idioma, comprueba que el nombre y el contenido de la descarga coincidan con el PDF correspondiente.
 
-To learn more about Next.js, take a look at the following resources:
+## Agregar una sección
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Crea `src/app/[locale]/pages/<seccion>/page.tsx` con un `main` de id `main-content`, `tabIndex={-1}` y un único `h1`.
+2. Define un espacio de nombres idéntico en `messages/es.json` y `messages/en.json`. Usa `ttlN` para títulos y `txtN` para mensajes, conservando variables ICU y etiquetas.
+3. Usa `getTranslations` de `next-intl/server` en el servidor o `useTranslations` de `next-intl` en el cliente. Agrega los enlaces correspondientes a cabecera y pie con el prefijo del idioma activo.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Verificación
 
-## Deploy on Vercel
+```bash
+node .agents/scripts/verificar.mjs
+npm run lint
+npx --no-install tsc --noEmit --incremental false
+npm run build
+npm run start
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`npm run start` sirve la compilación de producción en local. Prueba las rutas anteriores en ambos idiomas, incluidos el menú en 991 y 992 px, el teclado, el movimiento reducido, el zoom al 200 %, los diálogos y la descarga del PDF. El verificador estático no reemplaza estas pruebas.

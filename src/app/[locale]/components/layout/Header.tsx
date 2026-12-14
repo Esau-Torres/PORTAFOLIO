@@ -1,74 +1,92 @@
 'use client';
 
-import { useTranslations, useLocale } from 'next-intl';
-import { Navbar, Container, Nav, Button } from 'react-bootstrap';
-import LanguageSwitcher from './LanguageSwitcher';
-import style from '../../../assets/styles/layout.module.css';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import AnimatedButton from '../animation/AnimatedButton';
+import Dialog from './Dialog';
+import LanguageSwitcher from './LanguageSwitcher';
+import styles from '@/app/assets/styles/layout.module.css';
 
 export default function Header() {
-    const t = useTranslations('Navbar');
-    const locale = useLocale();
-    const navbarCollapseRef = useRef<HTMLDivElement>(null);
-    const navbarTogglerRef = useRef<HTMLButtonElement>(null);
+  const pathname = usePathname();
+  return <Navigation key={pathname} pathname={pathname} />;
+}
 
-    const closeMenu = () => {
-        if (navbarCollapseRef.current && navbarTogglerRef.current) {
-            if (navbarCollapseRef.current.classList.contains('show')) {
-                navbarTogglerRef.current.click();
-            }
-        }
-    };
+function Navigation({ pathname }: { pathname: string }) {
+  const t = useTranslations('Navbar');
+  const locale = useLocale();
+  const cvFile = locale === 'en' ? 'Resume-Esau-Torres-EN.pdf' : 'CV-Esau-Torres-ES.pdf';
+  const [open, setOpen] = useState(false);
+  const brand = useRef<HTMLAnchorElement>(null);
+  const closeMenu = () => setOpen(false);
 
-    return (
-        <Navbar expand="lg" className={`${style['navbar-nav']} py-3 shadow-sm`} data-bs-theme="dark" style={{ backgroundColor: '#0B0F19' }}>
-            <Container>
-                {/* BRAND */}
-                <Navbar.Brand
-                    href={`/${locale}`} className={`${style['brand-email']} ${style.animate} text-light z-3 position-relative`}>
-                    {"davidesau140@gmail.com".split("").map((char, index) => (
-                        <span key={index} style={{ animationDelay: `${index * 0.05}s` }}>
-                            {char}
-                        </span>
-                    ))}
-                </Navbar.Brand>
+  useEffect(() => {
+    if (!open) return;
+    const desktop = window.matchMedia('(min-width: 992px)');
+    function switchLayout() {
+      if (desktop.matches) {
+        setOpen(false);
+        // El activador móvil ya no es visible en este ancho.
+        requestAnimationFrame(() => brand.current?.focus({ preventScroll: true }));
+      }
+    }
+    desktop.addEventListener('change', switchLayout);
+    return () => desktop.removeEventListener('change', switchLayout);
+  }, [open]);
 
-                {/* TOGGLE */}
-                <Navbar.Toggle ref={navbarTogglerRef} aria-controls="basic-navbar-nav" className="border-0 focus-ring-0 z-3" />
+  const links = [
+    { href: `/${locale}`, label: t('home') },
+    { href: `/${locale}/pages/about`, label: t('about') },
+    { href: `/${locale}/pages/proyectos`, label: t('projects') },
+  ];
 
-                {/* COLLAPSE */}
-                <Navbar.Collapse ref={navbarCollapseRef} id="basic-navbar-nav">
+  const navigation = (
+    <nav className={styles.navigation} aria-label={t('txt7')}>
+      <div className={styles.links}>
+        {links.map(({ href, label }) => (
+          <Link key={href} href={href} onClick={closeMenu} aria-current={pathname === href ? 'page' : undefined}>
+            {label}
+          </Link>
+        ))}
+      </div>
+      <LanguageSwitcher onLanguageSelect={closeMenu} />
+      <AnimatedButton className={styles.action} href={`/docs/${cvFile}`} download={cvFile} onClick={closeMenu}>
+        <i className="bi bi-download" aria-hidden="true" />{t('download_cv')}
+      </AnimatedButton>
+    </nav>
+  );
 
-                    <button className={style['menu-close-btn']} onClick={closeMenu} aria-label="Cerrar menú"></button>
-
-                    <Nav className="ms-auto gap-4 align-items-center text-center w-100 justify-content-end">
-                        <Nav.Link
-                            href={`/${locale}`} className={`${style.navlink} px-0 text-white`} onClick={closeMenu}>{t('home')}
-                        </Nav.Link>
-                        <Nav.Link
-                            href={`/${locale}/pages/about`} className={`${style.navlink} px-0 text-white`} onClick={closeMenu}>{t('about')}</Nav.Link>
-                        <Nav.Link
-                            href={`/${locale}/pages/proyectos`} className={`${style.navlink} px-0 text-white`} onClick={closeMenu}> {t('projects')}
-                        </Nav.Link>
-                    </Nav>
-
-                    {/* SEPARADOR VISUAL */}
-                    <div className="nav-separator d-lg-none"></div>
-
-                    {/* ACTIONS */}
-                    <div className={`${style['actions-container']} ms-lg-4 d-flex flex-column-reverse flex-lg-row align-items-center gap-4 mt-5 mt-lg-0`}>
-                        <LanguageSwitcher onLanguageSelect={closeMenu} />
-
-                        <a href={`/docs/CV.pdf`} download="Esau_Torres_CV.pdf" target="_blank" rel="noopener noreferrer">
-                        <AnimatedButton className={`${style['btn-neon-pg']} btn btn-black rounded-pill fw-bold  px-4 py-2 py-lg-2`} delay={0.1} onClick={() => { closeMenu }}>
-                            {t('download_cv')}
-                        </AnimatedButton>
-                        </a>
-                        
-                    </div>
-                </Navbar.Collapse>
-            </Container>
-        </Navbar>
-    );
+  return (
+    <header className={styles.header}>
+      <a href="#main-content" className={styles.skip}>{t('txt8')}</a>
+      <div className={`container ${styles.bar}`}>
+        <Link ref={brand} href={`/${locale}`} className={styles.brand} aria-label={t('home')}>
+          <svg viewBox="0 0 52 32" width="52" height="32" fill="none" stroke="currentColor" strokeWidth="3.5" aria-hidden="true">
+            <path d="M15 7 4 16l11 9m22-18 11 9-11 9" />
+            <path d="M31 2 21 30" stroke="var(--accent)" />
+          </svg>
+        </Link>
+        <button
+          type="button"
+          className={`${styles.iconButton} ${styles.toggle}`}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-label={t('txt2')}
+          onClick={(event) => {
+            event.currentTarget.focus();
+            setOpen(true);
+          }}
+        >
+          <i className="bi bi-list" aria-hidden="true" />
+        </button>
+        {open ? (
+          <Dialog menu title={t('txt7')} closeLabel={t('txt3')} onDismiss={closeMenu}>
+            {navigation}
+          </Dialog>
+        ) : navigation}
+      </div>
+    </header>
+  );
 }

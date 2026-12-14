@@ -1,14 +1,11 @@
-import { redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 
-interface Props {
-  params: Promise<{
-    locale: string;
-  }>;
+export async function generateMetadata() {
+  const t = await getTranslations('notFound');
+  return { title: t('ttl1') };
 }
 
-export default async function CatchAllPage({ params }: Props) {
-
-  const { locale } = await params;
-
-  redirect(`/${locale}`);
+export default function CatchAllPage() {
+  notFound();
 }

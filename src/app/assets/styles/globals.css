@@ -1,21 +1,53 @@
-/* Fondo general de la página para que coincida con el tema oscuro */
+:root {
+  color-scheme: dark;
+  --base: #0b0f19;
+  --panel: #1a1f2e;
+  --text: #e0e0e0;
+  --muted: #bec4d3;
+  --line: #343c51;
+  --control: #818ba4;
+  --accent: #bda4ff;
+  --error: #ff9999;
+  --display: var(--font-SpecialGothicExpandedOne), sans-serif;
+  --space: clamp(3rem, 6vw, 6rem);
+}
+
 body {
-    background-color: #0B0F19;
-    color: #e0e0e0;
-    font-family: var(--font-Inter), sans-serif;
+  background: var(--base);
+  color: var(--text);
+  font-family: var(--font-Inter), sans-serif;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
 }
 
-/* Efecto Hover para los links del Navbar */
-.navbar-nav .nav-link {
-    transition: color 0.3s ease;
-    font-family: var(--font-Inter), sans-serif;
-    &:hover {
-        color: #ffffff !important;
-    }
+main, header, footer { padding-inline: 0.25rem; }
+
+main:focus-visible { outline-offset: -3px; }
+
+h1, h2, h3 {
+  color: white;
+  line-height: 1.2;
+  text-wrap: balance;
 }
 
-/* Ajustes para el Footer */
-footer a.hover-white:hover {
-    color: #fff !important;
-    text-decoration: underline !important;
+h1, h2 { font-family: var(--display); font-weight: 400; }
+h1 { font-size: clamp(1.75rem, 4.6vw, 4.5rem); letter-spacing: -0.025em; }
+h2 { font-size: clamp(1.35rem, 2.7vw, 2.5rem); }
+h3 { font-size: clamp(1.125rem, 1.55vw, 1.35rem); font-weight: 700; }
+
+body a { color: var(--accent); text-underline-offset: 0.22em; }
+body a:hover { color: white; }
+
+body :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

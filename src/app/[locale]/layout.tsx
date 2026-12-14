@@ -3,29 +3,22 @@ import type { Metadata } from "next";
 import { Inter, SpecialGothicExpandedOne } from '@/app/assets/fonts/index';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import { NextIntlClientProvider } from 'next-intl';
-import { getMessages } from 'next-intl/server';
-import '@/app/[locale]/../assets/styles/globals.css';
+import { getMessages, getTranslations } from 'next-intl/server';
+import '@/app/assets/styles/globals.css';
 
-import Header from '@/app/[locale]/components/layout/Header'; 
+import Header from '@/app/[locale]/components/layout/Header';
 import Footer from '@/app/[locale]/components/layout/Footer';
-
-/* font awesome */
-import { config } from '@fortawesome/fontawesome-svg-core';
-import '@fortawesome/fontawesome-svg-core/styles.css'; 
-
-config.autoAddCss = false;
-
-
-
-export const metadata: Metadata = {
-  title: "Portafolio",
-  description: "Portafolio profesional",
-};
 
 type Props = {
   children: React.ReactNode;
   params: Promise<{ locale: string }>;
 };
+
+export async function generateMetadata({ params }: Pick<Props, 'params'>): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'metadata' });
+  return { title: t('ttl1'), description: t('txt1') };
+}
 
 export default async function LocaleLayout({
   children,
@@ -40,7 +33,7 @@ export default async function LocaleLayout({
       <body>
         <NextIntlClientProvider messages={messages}>
           <Header />
-            {children}
+          {children}
           <Footer />
         </NextIntlClientProvider>
       </body>
